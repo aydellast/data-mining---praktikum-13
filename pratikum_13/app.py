@@ -1,3 +1,4 @@
+import os
 import streamlit as st
 import joblib
 import numpy as np
@@ -10,6 +11,8 @@ st.set_page_config(
     page_icon="🏠",
     layout="wide"
 )
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # ── Custom CSS ──────────────────────────────────────────────────────────────
 st.markdown("""
@@ -97,8 +100,18 @@ st.markdown("""
 # ── Load artifacts ───────────────────────────────────────────────────────────
 @st.cache_resource
 def load_artifacts():
-    model = joblib.load('model.pkl')
-    district_mean_price = joblib.load('district_mean_price.pkl')
+    model_path = os.path.join(BASE_DIR, 'model.pkl')
+    district_path = os.path.join(BASE_DIR, 'district_mean_price.pkl')
+
+    if not os.path.exists(model_path):
+        st.error(f"File model tidak ditemukan: {model_path}")
+        st.stop()
+    if not os.path.exists(district_path):
+        st.error(f"File district_mean_price tidak ditemukan: {district_path}")
+        st.stop()
+
+    model = joblib.load(model_path)
+    district_mean_price = joblib.load(district_path)
     return model, district_mean_price
 
 model, district_mean_price = load_artifacts()
